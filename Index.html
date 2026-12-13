@@ -1,0 +1,88 @@
+!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MERA ULTRON AI</title>
+<style>
+*{box-sizing:border-box}
+body{background:#000;color:#fff;text-align:center;font-family:Arial;margin:0;padding:15px}
+h1{color:#ff2222;font-size:28px;text-shadow:0 0 15px red}
+#ultron{width:260px;height:310px;background:linear-gradient(#e8e8e8,#999);border-radius:60px 60px 90px 90px;margin:15px auto;position:relative;border:5px solid #555;box-shadow:0 0 50px red;overflow:hidden}
+#ultron.talking{transform:scale(1.04)}
+.eye{width:60px;height:24px;background:#ff0000;position:absolute;top:115px;border-radius:20px;box-shadow:0 0 25px red}
+.eye.l{left:35px}.eye.r{right:35px}
+.nose{width:12px;height:45px;background:#777;position:absolute;top:145px;left:124px}
+#mouth{width:100px;height:12px;background:#111;position:absolute;bottom:55px;left:80px;border-radius:20px}
+#mouth.open1{height:25px}
+#mouth.open2{height:45px;background:#ff2222}
+#mouth.open3{height:15px;width:70px;left:95px}
+#chat{background:#111;border:1px solid #333;border-radius:15px;max-width:420px;margin:auto;padding:15px;text-align:left}
+input{width:85%;padding:13px;border-radius:25px;border:none;margin-top:10px;font-size:16px}
+button{padding:12px 22px;margin:8px 4px;border:none;border-radius:25px;background:red;color:white;font-size:16px}
+button.green{background:#00c853}
+</style>
+</head>
+<body>
+<h1>🤖 MERA ULTRON AI</h1>
+<p>Bolo Boss, Ultron hazir hai!</p>
+<div id="ultron">
+<div class="eye l"></div><div class="eye r"></div><div class="nose"></div><div id="mouth"></div>
+</div>
+<div id="status">Ultron ready hai...</div>
+<div id="chat"><b>Ultron:</b> Hello Boss! Kuch bolo, mera muh dekho kaise hilta hai!</div>
+<input id="input" placeholder="Likho... jaise - hello ultron">
+<br><button onclick="sendMsg()">Bhejo ▶</button>
+<button class="green" onclick="startVoice()">🎤 Bolo</button>
+<br><button onclick="speak('Hello Boss, main Ultron hu. Aapka sabse wafadar robot!')">🔊 Ultron ko Bulwao</button>
+<script>
+let mouth=document.getElementById("mouth");
+let head=document.getElementById("ultron");
+let chat=document.getElementById("chat");
+let status=document.getElementById("status");
+let timer=null;
+function startTalk(){
+head.classList.add("talking");
+let i=0;
+timer=setInterval(()=>{
+mouth.className="";mouth.id="mouth";
+if(i%3==0) mouth.classList.add("open1");
+if(i%3==1) mouth.classList.add("open2");
+if(i%3==2) mouth.classList.add("open3");
+i++;
+},120);
+}
+function stopTalk(){clearInterval(timer);mouth.className="";mouth.id="mouth";head.classList.remove("talking");status.innerText="Ultron sun raha hai...";}
+function speak(text){
+status.innerText="Ultron bol raha hai...";
+startTalk();
+let s=new SpeechSynthesisUtterance(text);
+s.lang="hi-IN";s.rate=0.95;s.onend=stopTalk;
+speechSynthesis.speak(s);
+chat.innerHTML+=`<br><br><b>Ultron:</b> ${text}`;
+}
+function sendMsg(){
+let inp=document.getElementById("input");
+let msg=inp.value.trim().toLowerCase();
+if(!msg) return;
+chat.innerHTML+=`<br><br><b>Tum:</b> ${inp.value}`;
+let reply="Samajh gaya Boss! Aapka hukm sar aankhon par!";
+if(msg.includes("hello")||msg.includes("hi")) reply="Hello Boss! Kaise ho? Main Ultron, tumhara dost aur robot!";
+if(msg.includes("kaun")) reply="Main Ultron hu, duniya ka sabse smart aur powerful robot!";
+if(msg.includes("kaisa")) reply="Main ekdum mast hu Boss! Tum batao, kya karna hai aaj?";
+if(msg.includes("bye")) reply="Bye Boss! Ultron hamesha tumhare saath hai!";
+if(msg.includes("joke")) reply="Boss, ek joke suno, Ultron ko bijli se dar nahi lagta, kyunki Ultron khud bijli hai!";
+inp.value="";
+setTimeout(()=>speak(reply),300);
+}
+function startVoice(){
+try{
+let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+rec.lang="hi-IN";
+rec.onresult=(e)=>{document.getElementById("input").value=e.results[0][0].transcript;sendMsg();};
+status.innerText="Sun raha hu... bolo Boss!";
+rec.start();
+}catch(e){alert("Voice is browser me nahi chal raha, likh ke bhejo!");}
+}
+</script>
+</body>
+</html>
